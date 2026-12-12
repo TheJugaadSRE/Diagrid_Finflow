@@ -1,0 +1,13 @@
+.dapr-data/
+backend/data/
+backend/.venv/
+backend/.env
+.env
+node_modules/
+dist/
+__pycache__/
+.diagrid-cli/
+
+.diagrid/
+backend/.diagrid/
+*.pem

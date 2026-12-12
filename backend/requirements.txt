@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+dapr[workflow]>=1.19
+strands-agents
+boto3
+pydantic

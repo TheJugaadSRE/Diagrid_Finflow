@@ -1,0 +1,15 @@
+# Workflow state store. Dapr Workflow stores history/checkpoints as ACTOR state, so the store must be
+# transactional and flagged actorStateStore. SQLite is a supported workflow state store and needs no Docker.
+# This file is SEPARATE from the business database (backend/data/finflow.db).
+apiVersion: dapr.io/v1alpha1
+kind: Component
+metadata:
+  name: statestore
+spec:
+  type: state.sqlite
+  version: v1
+  metadata:
+    - name: connectionString
+      value: "../.dapr-data/workflow-state.db"
+    - name: actorStateStore
+      value: "true"
