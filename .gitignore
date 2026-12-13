@@ -6,7 +6,7 @@ backend/.env
 node_modules/
 dist/
 __pycache__/
-.diagrid-cli/
+.diagrid-cli/node_modules/
 
 .diagrid/
 backend/.diagrid/
