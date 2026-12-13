@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Slide 10 · The payoff</title>
+<html lang="en"><head><meta charset="utf-8"><title>Slide 10 · End card</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--blue:#4f8cff;--cyan:#38d6ff;--green:#22c55e;--red:#ef4444;--amber:#f5b83d;--text:#e8eefc;--muted:#8fa1c7}
@@ -31,59 +31,24 @@ body.running{cursor:none}
 body.running #hint{opacity:0;pointer-events:none}
 
 
-#panel{left:140px;top:70px;width:1640px;height:880px;padding:36px 44px;transition:opacity 1s,filter 1s}
-#stage.endcard #panel{opacity:.12;filter:blur(12px)}
-#hd{font-size:60px;font-weight:900}#hd span.pl{font-size:30px;font-weight:800;padding:6px 20px;border-radius:999px;background:var(--green);color:#052;margin-left:24px;vertical-align:10px}
-#hd span.id{font-size:34px;color:var(--muted);font-weight:500;margin-left:20px}
-#down{left:44px;top:124px;width:1552px;padding:14px 26px;border-radius:18px;font-size:34px;font-weight:700;background:rgba(239,68,68,.18);border:2px solid var(--red);color:#ff9a9a}
-.wp{left:44px;top:204px;padding:10px 26px;border-radius:999px;font-size:34px;font-weight:700;border:2px solid #34498f;background:#0e1b3d}
-#w2{border-color:var(--green);color:#7dffa8;box-shadow:0 0 36px rgba(34,197,94,.45)}
-#stp{left:44px;top:300px;width:1552px;display:flex;gap:18px}
-.sc{flex:1;height:200px;border-radius:24px;border:2px solid #2f5a45;background:rgba(34,197,94,.08);padding:20px 16px;text-align:center;transition:all .6s}
-.sc b{display:block;font-size:30px}.sc span{display:block;font-size:26px;margin-top:10px;color:#7dffa8}
-#stage.rec .sc.lg{border-color:#a78bfa;background:rgba(167,139,250,.18);box-shadow:0 0 50px rgba(167,139,250,.55);transform:scale(1.06)}
-#stage.rec .sc.lg span{color:#d9ccff}
-#ev{left:44px;top:560px;width:1552px;display:flex;gap:26px}
-.st.rv{position:relative}
-.st{flex:1;height:240px;border-radius:26px;border:2px solid #34498f;background:#0e1b3d;text-align:center;padding-top:34px}
-.st .l{font-size:28px;color:var(--muted)}.st .v{font-size:56px;font-weight:900;margin-top:12px;color:#fff}.st .v.g{color:#7dffa8}
-#ill{left:44px;bottom:26px;font-size:24px;color:var(--muted)}
-#end{left:0;right:0;top:300px;text-align:center}
+#end{left:0;right:0;top:170px;text-align:center}
 #end .a{font-size:84px;font-weight:900}
 #end .b{font-size:46px;color:var(--cyan);font-family:Consolas,"Cascadia Mono",monospace;margin-top:24px}
 #end .c{font-size:36px;color:var(--muted);margin-top:18px}
-#tag{left:0;right:0;top:700px;text-align:center;font-size:130px;font-weight:900;letter-spacing:4px}
+#tag{left:0;right:0;top:470px;text-align:center;font-size:150px;font-weight:900;letter-spacing:4px}
+#next{left:0;right:0;top:760px;text-align:center;font-size:52px;font-weight:700;color:#ffd27a}
 </style></head>
 <body>
-<div id="stage" data-dur="25000" data-cls="9000:rec,14000:endcard">
+<div id="stage" data-dur="15000" data-cls="">
 <div class="grid"></div><div class="glowL"></div><div class="glowR"></div>
 
-<div class="cd rv pop" id="panel" data-at="300">
-  <div id="hd">TXN-2026-001<span class="pl">COMPLETED</span><span class="id">wf-TXN-2026-001-r6</span></div>
-  <div class="abs rv fade" id="down" data-at="3000" data-out="7000">⚠ Backend / workflow worker is down</div>
-  <div class="abs rv fade wp" id="w1" data-at="800" data-out="7400">worker process 987113a4</div>
-  <div class="abs rv pop wp" id="w2" data-at="7400">worker process 29cc541a  ✔ restarted</div>
-  <div class="abs rv fade" id="stp" data-at="1500">
-    <div class="sc"><b>Validate customer</b><span>✔ Completed</span></div>
-    <div class="sc"><b>Balance + fraud check</b><span>✔ Completed</span></div>
-    <div class="sc"><b>Process payment</b><span>✔ Completed</span></div>
-    <div class="sc lg"><b>Update ledger</b><span id="lgs">Recovered · 2 attempts · crash</span></div>
-    <div class="sc"><b>Notify customer</b><span>✔ Completed</span></div>
-    <div class="sc"><b>Generate report</b><span>✔ Completed</span></div>
-  </div>
-  <div class="abs" id="ev">
-    <div class="st rv pop" data-at="11500"><div class="l">Payments executed</div><div class="v g">1</div></div>
-    <div class="st rv pop" data-at="12000"><div class="l">Ledger</div><div class="v g">CREDIT + DEBIT</div></div>
-    <div class="st rv pop" data-at="12500"><div class="l">Balance (debited once)</div><div class="v g">₹2,25,000</div></div>
-  </div>
-  <div class="abs rv fade" id="ill" data-at="1500">Illustration of a real run: wf-TXN-2026-001-r6 on Diagrid Catalyst</div>
-</div>
-<div class="abs rv fade" id="end" data-at="14500"><div class="a">Full journey: link below</div><div class="b">github.com/TheJugaadSRE/Diagrid_Finflow</div><div class="c">Shobhit</div></div>
-<div class="abs rv pop grad" id="tag" data-at="19500">Crash = Pause</div>
+<div class="abs rv fade" id="end" data-at="300"><div class="a">Full journey: link below</div><div class="b">github.com/TheJugaadSRE/Diagrid_Finflow</div><div class="c">Shobhit</div></div>
+<div class="abs rv pop grad" id="tag" data-at="4500">Crash = Pause</div>
+<div class="abs rv fade" id="next" data-at="9000">Next video: I break a payment app on purpose 💥</div>
 
-<div id="hint"><h2>Slide 10 · The payoff</h2>
+<div id="hint"><h2>Slide 10 · End card</h2>
 <p>Press <kbd>Space</kbd> to start &nbsp;·&nbsp; <kbd>Space</kbd> again to pause &nbsp;·&nbsp; <kbd>R</kbd> restart &nbsp;·&nbsp; <kbd>F</kbd> full screen<br>
-Runs about 25 seconds. Add <code>?t=10</code> to the address to jump to second 10.</p></div>
+Runs about 15 seconds. Add <code>?t=10</code> to the address to jump to second 10.</p></div>
 </div>
 <script></script>
 <script>
