@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Slide 6 · The manager and the workers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--blue:#4f8cff;--cyan:#38d6ff;--green:#22c55e;--red:#ef4444;--amber:#f5b83d;--text:#e8eefc;--muted:#8fa1c7}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050912;overflow:hidden;color:var(--text);font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,Arial,sans-serif}
+body.running{cursor:none}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center center;overflow:hidden;
+  background:radial-gradient(1300px 760px at 50% 42%,#18285080 0%,#0e1830 55%,#070c18 100%),#0b1220}
+#stage.seeking *{transition:none!important;animation-duration:0s!important;animation-delay:0s!important}
+.grid{position:absolute;inset:-100px;opacity:.5;background-image:linear-gradient(rgba(79,140,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(79,140,255,.07) 1px,transparent 1px);background-size:60px 60px;animation:gridmove 14s linear infinite}
+@keyframes gridmove{to{transform:translate(60px,60px)}}
+.glowL,.glowR{position:absolute;width:700px;height:700px;border-radius:50%;filter:blur(120px);opacity:.28;top:190px}
+.glowL{left:-60px;background:#2a5cff}.glowR{right:-60px;background:#12b5d6}
+.abs,.rv,.cd,.bolt{position:absolute}
+/* reveal helpers: an element with data-at="ms" gets .show at that time */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .7s cubic-bezier(.2,.9,.2,1)}
+.rv.fl{transform:translateX(-70px)}.rv.fr{transform:translateX(70px)}.rv.fade{transform:none}
+.rv.pop{transform:scale(.55)}.rv.pop.show{transition-timing-function:ease,cubic-bezier(.2,1.5,.4,1)}
+.rv.show{opacity:1;transform:none}
+.cd{border-radius:30px;background:linear-gradient(160deg,#1a2a56,#12204a);border:3px solid #34498f;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.grad{background:linear-gradient(90deg,#4f8cff,#38d6ff 60%,#7dffd0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bolt{font-size:150px;line-height:1;text-align:center;filter:drop-shadow(0 0 26px #ef4444)}
+.bolt.show{animation:boltIn 1.1s ease-out}
+@keyframes boltIn{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.35);opacity:1}100%{transform:scale(1);opacity:1}}
+.center{text-align:center}
+#hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;background:rgba(5,9,18,.84);z-index:50;transition:opacity .4s}
+#hint h2{margin:0;font-size:56px}#hint p{margin:0;font-size:28px;color:var(--muted);text-align:center;line-height:1.7}
+#hint kbd{background:#1d2b55;border:1px solid #3a4f92;border-radius:8px;padding:2px 12px;color:var(--text)}
+body.running #hint{opacity:0;pointer-events:none}
+
+
+#mgr{left:130px;top:70px;width:1200px;height:230px;padding:30px 40px;border-color:#6aa0ff}
+#mgr .t{font-size:52px;font-weight:800}#mgr .s{font-size:32px;color:var(--muted);margin-top:4px}
+#plan{font-size:40px;font-weight:700;color:#bfe3ff;margin-top:20px;letter-spacing:.5px}
+#wl{left:130px;top:350px;font-size:40px;font-weight:700;color:var(--muted)}
+.dn{top:300px;width:60px;font-size:50px;color:var(--cyan);text-align:center}
+.wk{top:430px;width:380px;height:330px;text-align:center;padding-top:30px;transition:opacity .6s,filter .6s,transform .7s,border-color .5s,box-shadow .5s}
+.wk .ic{font-size:96px;line-height:1.1}.wk .tx{font-size:38px;font-weight:800;margin-top:8px}.wk .sm{font-size:26px;color:var(--muted);margin-top:4px}
+#w1{left:130px}#w2{left:540px}#w3{left:950px}
+.bdg{position:absolute;left:20px;right:20px;bottom:22px;padding:10px 0;border-radius:16px;font-size:28px;font-weight:700;opacity:0;transition:opacity .5s}
+#stage.hl1 #w1,#stage.hl3 #w3{border-color:var(--amber);box-shadow:0 0 50px rgba(245,184,61,.6);transform:scale(1.05)}
+#stage.d1 #w1{border-color:var(--green)}#stage.d2 #w2{border-color:var(--green)}
+#stage.d1 #w1 .b1,#stage.d2 #w2 .b1{opacity:1;background:rgba(34,197,94,.18);color:#7dffa8}
+#stage.resume #w1 .b1,#stage.resume #w2 .b1{opacity:0}
+#stage.resume #w1 .b2,#stage.resume #w2 .b2{opacity:1;background:rgba(143,161,199,.18);color:#c9d6f5}
+#stage.crash #w3{opacity:.55;filter:grayscale(.8)}
+#stage.resume #w3{opacity:1;filter:none;border-color:var(--cyan);box-shadow:0 0 50px rgba(56,214,255,.55)}
+#stage.resume #w3 .b3{opacity:1;background:rgba(56,214,255,.16);color:#9fe6ff}
+#bolt{left:640px;width:200px;top:430px}
+#rg{left:1400px;top:330px;width:390px;height:540px;border-radius:24px;background:linear-gradient(180deg,#f6eed6,#ebdcb8);box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 0 0 8px #a97c3e;color:#22305a}
+#rg .rt{top:26px;font-size:28px;letter-spacing:8px}
+#rg .ln{left:34px;right:20px;height:92px;line-height:92px;font-size:34px}
+#rg .ok{color:#138a3b}
+#sweep6{left:1410px;width:370px;top:440px;height:92px;background:rgba(245,184,61,.42);border-radius:10px;opacity:0;z-index:2}
+#sweep6.show{animation:sw6 2.4s ease-in-out forwards}
+@keyframes sw6{0%{opacity:0;top:440px}12%{opacity:1}60%{top:532px;opacity:1}100%{top:532px;opacity:0}}
+#eye{left:1290px;top:520px;font-size:90px}
+#note6{left:130px;top:830px;width:1200px;font-size:42px;font-weight:700;color:#9fe6ff}
+</style></head>
+<body>
+<div id="stage" data-dur="29000" data-cls="13000:hl1,14500:-hl1,15000:hl3,16500:-hl3,18500:d1,19500:d2,22000:crash,25000:resume">
+<div class="grid"></div><div class="glowL"></div><div class="glowR"></div>
+
+<div class="cd rv fade" id="mgr" data-at="2500"><div class="t">Workflow = the manager</div><div class="s">holds the plan</div>
+  <div id="plan" class="rv fade" data-at="5500" style="position:static">1 · Deduct money &nbsp;&nbsp; 2 · Credit receiver &nbsp;&nbsp; 3 · Send SMS</div></div>
+<div class="abs rv fade" id="wl" data-at="8500">Activities = the workers, one job each</div>
+<div class="dn abs rv fade" style="left:290px" data-at="8800">▼</div><div class="dn abs rv fade" style="left:700px" data-at="9300">▼</div><div class="dn abs rv fade" style="left:1110px" data-at="9800">▼</div>
+<div class="wk cd rv pop" id="w1" data-at="9000"><div class="ic">💸</div><div class="tx">Deduct money</div><div class="sm">worker 1</div>
+  <div class="bdg b1">✔ done</div><div class="bdg b2">skipped · already done</div></div>
+<div class="wk cd rv pop" id="w2" data-at="9500"><div class="ic">📥</div><div class="tx">Credit receiver</div><div class="sm">worker 2</div>
+  <div class="bdg b1">✔ done</div><div class="bdg b2">skipped · already done</div></div>
+<div class="wk cd rv pop" id="w3" data-at="10000"><div class="ic">📩</div><div class="tx">Send SMS</div><div class="sm">worker 3</div>
+  <div class="bdg b3">▶ runs next</div></div>
+<div class="abs rv fr" id="rg" data-at="17000"><div class="rt">REGISTER</div>
+  <div class="ln" style="top:100px"><span class="rv fade" data-at="18700" style="position:static"><span class="ok">✔</span> Deduct money</span></div>
+  <div class="ln" style="top:192px"><span class="rv fade" data-at="19700" style="position:static"><span class="ok">✔</span> Credit receiver</span></div>
+</div>
+<div class="bolt rv fade" id="bolt" data-at="22000">⚡</div>
+<div class="abs rv fade" id="eye" data-at="23300" data-out="26500">👀</div>
+<div class="abs" id="sweep6" data-at="23500"></div>
+<div class="abs rv fade" id="note6" data-at="24500">After a crash: read the register, skip what is already done</div>
+
+<div id="hint"><h2>Slide 6 · The manager and the workers</h2>
+<p>Press <kbd>Space</kbd> to start &nbsp;·&nbsp; <kbd>Space</kbd> again to pause &nbsp;·&nbsp; <kbd>R</kbd> restart &nbsp;·&nbsp; <kbd>F</kbd> full screen<br>
+Runs about 29 seconds. Add <code>?t=10</code> to the address to jump to second 10.</p></div>
+</div>
+<script></script>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id);}, stage=$('stage');
+function fit(){stage.style.setProperty('--s',Math.min(innerWidth/1920,innerHeight/1080));}
+addEventListener('resize',fit);fit();
+var END=+stage.dataset.dur||30000;
+var els=[].slice.call(document.querySelectorAll('[data-at]'));
+var events=[];
+els.forEach(function(e){
+  events.push([+e.dataset.at,function(){e.classList.add('show');}]);
+  if(e.dataset.out)events.push([+e.dataset.out,function(){e.classList.remove('show');}]);
+});
+(stage.dataset.cls||'').split(',').filter(Boolean).forEach(function(s){
+  var p=s.split(':'),t=+p[0],c=p[1];
+  events.push([t,function(){if(c.charAt(0)==='-')stage.classList.remove(c.slice(1));else stage.classList.add(c);}]);
+});
+(window.EXTRA||[]).forEach(function(x){events.push(x);});
+events.sort(function(a,b){return a[0]-b[0];});
+var t0=0,offset=0,running=false,paused=false,pausedAt=0,fired=0,seeking=false,raf=0;
+function reset(){stage.className='';els.forEach(function(e){e.classList.remove('show');});fired=0;if(window.RESET)window.RESET();}
+function start(from){
+  cancelAnimationFrame(raf);reset();offset=from||0;running=true;paused=false;
+  document.body.classList.add('running');t0=performance.now();
+  if(offset>0){seeking=true;stage.classList.add('seeking');}
+  raf=requestAnimationFrame(loop);
+}
+function loop(now){
+  if(paused)return;
+  var t=now-t0+offset;
+  while(fired<events.length&&events[fired][0]<=t){events[fired][1]();fired++;}
+  if(window.RENDER)window.RENDER(Math.min(t,END));
+  if(seeking){seeking=false;setTimeout(function(){stage.classList.remove('seeking');},120);}
+  raf=requestAnimationFrame(loop);
+}
+function toggle(){
+  if(!running){start(0);return;}
+  if(!paused){paused=true;pausedAt=performance.now();}
+  else{paused=false;t0+=performance.now()-pausedAt;raf=requestAnimationFrame(loop);}
+}
+addEventListener('keydown',function(e){
+  if(e.code==='Space'){e.preventDefault();toggle();}
+  else if(e.key==='r'||e.key==='R'){start(0);}
+  else if(e.key==='f'||e.key==='F'){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen();}
+  else if(e.key==='ArrowRight'||e.key==='ArrowLeft'){if(window.parent!==window)parent.postMessage({nav:e.key==='ArrowRight'?1:-1},'*');}
+});
+var qs=new URLSearchParams(location.search);
+if(qs.has('t'))start(parseFloat(qs.get('t'))*1000);
+else if(qs.has('autoplay'))start(0);
+else reset();
+})();
+</script>
+</body></html>
