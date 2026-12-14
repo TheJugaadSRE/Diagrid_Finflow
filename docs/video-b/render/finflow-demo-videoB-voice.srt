@@ -1,0 +1,296 @@
+1
+00:00:00,250 --> 00:00:06,250
+Last time, a ₹25,000 transfer failed midway, and
+nobody could say where the money went.
+
+2
+00:00:06,550 --> 00:00:08,350
+Today I will build the
+exact payment,
+
+3
+00:00:08,450 --> 00:00:11,050
+crash it on purpose in the middle
+of the transaction,
+
+4
+00:00:11,100 --> 00:00:14,250
+and show you exactly what
+happens to the money.
+
+5
+00:00:14,870 --> 00:00:17,120
+Will it be lost, or paid
+twice?
+
+6
+00:00:17,220 --> 00:00:18,120
+Let's find out.
+
+7
+00:00:18,520 --> 00:00:24,080
+This is FinFlow, a sandbox payment app. No
+real money, all data is synthetic.
+
+8
+00:00:24,140 --> 00:00:25,260
+A dashboard talks to a
+Python API.
+
+9
+00:00:25,320 --> 00:00:28,900
+Inside the same process runs my
+workflow code,
+
+10
+00:00:28,960 --> 00:00:31,080
+and this whole box is what I am
+going to kill.
+
+11
+00:00:31,140 --> 00:00:35,430
+Next to it sits the Dapr sidecar, the
+helper from the last video.
+
+12
+00:00:35,490 --> 00:00:39,230
+It talks to Diagrid Catalyst, where
+the workflow engine runs,
+
+13
+00:00:39,290 --> 00:00:43,290
+and where the progress of every payment is
+saved. That's the register.
+
+14
+00:00:43,350 --> 00:00:47,830
+The business records, payments and ledger,
+go in a separate database.
+
+15
+00:00:47,890 --> 00:00:52,950
+The key point is, the workflow's progress
+lives outside my process.
+
+16
+00:00:53,010 --> 00:00:54,060
+That's the whole trick.
+
+17
+00:00:54,660 --> 00:00:55,860
+A payment is six steps.
+
+18
+00:00:55,920 --> 00:01:01,520
+Validate the customer, check the balance and
+fraud, process the payment,
+
+19
+00:01:01,580 --> 00:01:05,760
+update the ledger, notify the customer,
+and generate a report.
+
+20
+00:01:05,820 --> 00:01:09,520
+Each one is a normal Python function.
+Look at the payment step.
+
+21
+00:01:09,580 --> 00:01:10,940
+It carries a unique key.
+
+22
+00:01:11,000 --> 00:01:15,040
+If it ever runs twice, the database
+refuses the second payment.
+
+23
+00:01:15,100 --> 00:01:17,800
+That's the trap from the last video,
+and this is the fix.
+
+24
+00:01:17,860 --> 00:01:21,650
+And here, right at the ledger step, is
+where I'll pull the plug.
+
+25
+00:01:22,220 --> 00:01:24,220
+First, the happy path.
+
+26
+00:01:24,280 --> 00:01:27,910
+I start the payment, and the six steps
+run one after another.
+
+27
+00:01:28,510 --> 00:01:33,130
+Now the real test. I am telling the app:
+die right at the ledger step.
+
+28
+00:01:33,190 --> 00:01:35,540
+I arm the failure, and start
+the payment.
+
+29
+00:01:36,260 --> 00:01:41,450
+The money moves, and then… the worker is
+dead. The process is gone.
+
+30
+00:01:42,020 --> 00:01:45,630
+In the old way, this is where you would
+be calling customer care.
+
+31
+00:01:46,230 --> 00:01:51,430
+But the workflow state was never inside the
+process. It's saved in Diagrid.
+
+32
+00:01:51,490 --> 00:01:56,120
+So I start the app again, with the same
+command, and I send nothing else.
+
+33
+00:01:56,720 --> 00:01:57,620
+There it is.
+
+34
+00:01:57,420 --> 00:02:02,390
+The app wakes up, reads its history, and picks
+up exactly at the ledger step.
+
+35
+00:02:02,960 --> 00:02:07,020
+Validate, balance, payment: none
+of those ran again.
+
+36
+00:02:07,080 --> 00:02:09,210
+Only the interrupted
+step did.
+
+37
+00:02:09,810 --> 00:02:13,000
+"It worked" isn't proof. So
+here is the proof.
+
+38
+00:02:13,320 --> 00:02:19,440
+Payments executed: one. Ledger: debit
+and credit, both there.
+
+39
+00:02:19,500 --> 00:02:23,080
+Balance debited once. This is the raw
+history from the engine.
+
+40
+00:02:23,140 --> 00:02:26,760
+And in the audit log, every step
+records which process ran it.
+
+41
+00:02:26,820 --> 00:02:31,090
+Two different process IDs: one before the
+crash, one after the crash.
+
+42
+00:02:31,390 --> 00:02:34,860
+And here's the same workflow,
+from Diagrid's side.
+
+43
+00:02:34,930 --> 00:02:38,670
+One command lists every
+workflow in my project.
+
+44
+00:02:38,730 --> 00:02:41,390
+Another shows the full
+history of one run.
+
+45
+00:02:41,450 --> 00:02:44,320
+I didn't set up a scheduler or a
+database for any of it.
+
+46
+00:02:44,920 --> 00:02:48,030
+Here's the whole story in
+one picture.
+
+47
+00:02:48,400 --> 00:02:53,640
+The first process ran validate, balance and
+payment, then died at the ledger.
+
+48
+00:02:53,700 --> 00:02:56,960
+The second process picked up the same
+workflow and finished it.
+
+49
+00:02:57,020 --> 00:03:01,360
+The first three steps never ran again. One
+payment. Ledger complete.
+
+50
+00:03:01,420 --> 00:03:02,810
+Balance debited once.
+
+51
+00:03:03,410 --> 00:03:05,110
+To be fair, here's what
+I tested:
+
+52
+00:03:05,170 --> 00:03:09,460
+crash and recovery, locally and on
+Diagrid Catalyst.
+
+53
+00:03:10,030 --> 00:03:15,350
+No duplicate payment after a replay. Human
+approval, pausing and resuming.
+
+54
+00:03:15,410 --> 00:03:17,310
+What I haven't tested:
+
+55
+00:03:17,370 --> 00:03:21,630
+the AI agent with a real language model, it
+runs in a labelled mock mode;
+
+56
+00:03:21,690 --> 00:03:27,150
+the approval timeout; the Catalyst web
+viewer; and anything at scale.
+
+57
+00:03:27,210 --> 00:03:31,680
+This was one machine. This is a
+sandbox, not a production bank.
+
+58
+00:03:31,830 --> 00:03:34,350
+The code is in my GitHub. You can
+run it yourself.
+
+59
+00:03:34,410 --> 00:03:36,880
+It hardly takes a few
+minutes.
+
+60
+00:03:37,450 --> 00:03:39,850
+Remember: crash is not a
+failure.
+
+61
+00:03:39,910 --> 00:03:43,560
+Crash is just a pause, and
+Diagrid is your savior.
