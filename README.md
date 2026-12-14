@@ -1,8 +1,8 @@
-# FinFlow — durable payments with Dapr Workflows, Strands and (optionally) Diagrid Catalyst
+# FinFlow - durable payments with Dapr Workflows, Strands and (optionally) Diagrid Catalyst
 
 A **sandbox** payment-processing prototype that answers one question:
 
-> What happens when the application crashes halfway through a payment — can it resume without paying twice?
+> What happens when the application crashes halfway through a payment - can it resume without paying twice?
 
 No real money, gateways or customer data. All records are synthetic.
 
